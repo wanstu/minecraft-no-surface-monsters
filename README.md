@@ -30,6 +30,8 @@ When the mod game rule is enabled (default):
 - obvious surface or constructed floors are protected immediately;
 - any spawn position that can see the sky is considered surface;
 - positions hidden from the sky are still considered surface until they are at least 8 blocks below the terrain height;
+- tree logs and leaves (including modded blocks registered under Minecraft's `#minecraft:logs` and `#minecraft:leaves` block tags) do not count as terrain cover; planks and other building materials still count according to vanilla heightmap rules;
+- the tag-aware height correction runs only during the relevant natural monster spawn check, and scans downward only when the heightmap top is a tagged tree block;
 - only sufficiently deep underground or cave positions on natural underground-compatible blocks keep normal hostile natural spawning;
 - special mechanic-driven spawns are left to vanilla behavior.
 
@@ -97,6 +99,8 @@ No Surface Monsters 是一个轻量级 Minecraft 模组，用于阻止普通敌�
 - 明显的地表方块或人工地面会直接被视为地表；
 - 能直接看见天空的位置会被视为地表；
 - 即使看不见天空，只要距离地形表面不足 8 格，仍会被视为地表区域；
+- 根据 `#minecraft:logs` 和 `#minecraft:leaves` 方块标签判断原木及树叶（也包含正确登记标签的其他模组方块），它们不计为上方地形遮挡；木板等普通建筑方块仍按原版高度图规则计入遮挡；
+- 仅在自然敌对生物生成判定中，且高度图顶部为上述标签方块时，才进行向下校正，不持续扫描区块；
 - 只有足够深入地下、位于自然地下兼容方块上的位置，才保留正常的敌对生物自然生成；
 - 由原版特殊机制触发的生成保持原版行为。
 

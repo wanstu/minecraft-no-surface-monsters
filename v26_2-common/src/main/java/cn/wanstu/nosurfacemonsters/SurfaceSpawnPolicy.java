@@ -38,11 +38,41 @@ public final class SurfaceSpawnPolicy {
             obviousSurfaceFloor,
             isUndergroundCompatibleFloor(floor),
             level.canSeeSky(pos),
-            () -> level.getHeight(
-                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                pos.getX(),
-                pos.getZ()
-            ) - pos.getY()
+            () -> undergroundDepthIgnoringTrees(level, pos)
+        );
+    }
+
+    /**
+     * A tree canopy (leaves or logs) must not increase the terrain depth.
+     * The vanilla NO_LEAVES heightmap already handles vanilla leaves, so only
+     * fall back to a bounded column check when the top block is a tree tag.
+     * Planks and other regular blocks retain the heightmap's original rules.
+     */
+    private static int undergroundDepthIgnoringTrees(ServerLevel level, BlockPos pos) {
+        int heightmapY = level.getHeight(
+            Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+            pos.getX(),
+            pos.getZ()
+        );
+        int rawDepth = heightmapY - pos.getY();
+        if (rawDepth < SurfaceSpawnRules.MIN_UNDERGROUND_DEPTH) {
+            return rawDepth;
+        }
+
+        BlockPos.MutableBlockPos probe = new BlockPos.MutableBlockPos();
+        return SurfaceSpawnRules.depthBelowNonTreeCover(
+            pos.getY(),
+            heightmapY,
+            y -> {
+                probe.set(pos.getX(), y, pos.getZ());
+                BlockState state = level.getBlockState(probe);
+                return state.is(BlockTags.LOGS) || state.is(BlockTags.LEAVES);
+            },
+            y -> {
+                probe.set(pos.getX(), y, pos.getZ());
+                return Heightmap.Types.MOTION_BLOCKING_NO_LEAVES.isOpaque()
+                    .test(level.getBlockState(probe));
+            }
         );
     }
 
